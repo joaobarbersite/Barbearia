@@ -78,7 +78,10 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
 <div id="site" hidden>
 <header class="topo">
   <a class="logo" href="#inicio">BARBEARIA DO JOÃO</a>
-  <button class="botao" type="button" onclick="abrirMeusAgendamentos()">Meus agendamentos</button>
+  <div style="display:flex;gap:10px">
+    <button class="botao claro" id="btnAdmin" type="button" onclick="location.href='admin.html'" hidden>Área administrativa</button>
+    <button class="botao" type="button" onclick="abrirMeusAgendamentos()">Meus agendamentos</button>
+  </div>
 </header>
 <section class="hero" id="inicio">
   <p>Excelência em cada detalhe do seu corte.</p>
@@ -119,6 +122,7 @@ const SUPABASE_URL="https://wmmpsszkcnnmzifquxcw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtbXBzc3prY25ubXppZnF1eGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTY0MTYsImV4cCI6MjExMzM3MjQxNn0.KQ0-ipNv22rsgOJdE1vJvOYd9hai6VsupXmv7kA6TFA";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const NUMERO="556798074260";
+const TELEFONES_ADMIN=["21959435252","6798074260"];
 const servicos=[
  {nome:"Corte completo + Degradê (Tesoura)",desc:"Corte na tesoura com degradê",preco:35,foto:"corte-tesoura.jpg"},
  {nome:"Corte completo + Degradê (Máquina)",desc:"Corte na máquina com acabamento",preco:30,foto:"corte-maquina.jpg"},
@@ -168,12 +172,13 @@ function telefoneValido(t) {
 
 async function entrar(event){
  event.preventDefault();
- const nome=extrairPrimeiroNome($("loginNome").value),telefone=telefoneLimpo($("loginTelefone").value),btn=$("entrarBtn");
+ const nomeDigitado=$("loginNome").value.trim();
+ const nome=extrairPrimeiroNome(nomeDigitado),telefone=telefoneLimpo($("loginTelefone").value),btn=$("entrarBtn");
  if(!nome){avisoLogin("Informe um nome válido, só com letras. Pode digitar o nome completo: usamos só o primeiro.");return}
  if(!telefoneValido(telefone)){avisoLogin("Informe um telefone válido com DDD, por exemplo (67) 99999-9999.");return}
  btn.disabled=true;btn.textContent="Entrando...";
  try{
-  const {data,error}=await supabaseClient.from("customers").upsert({name:nome,phone:telefone},{onConflict:"phone"}).select("id,name,phone").single();
+  const {data,error}=await supabaseClient.from("customers").upsert({name:nome,full_name:nomeDigitado,phone:telefone},{onConflict:"phone"}).select("id,name,phone").single();
   if(error)throw error;
   clienteAtual=data;
   localStorage.setItem("barbearia_cliente",JSON.stringify({id:data.id,name:data.name,phone:data.phone}));
@@ -192,6 +197,7 @@ function liberarSite(){
  $("clienteAtual").textContent="Agendando como: "+clienteAtual.name;
  const primeiroNome=(clienteAtual.name||"").trim().split(/\s+/)[0];
  $("saudacaoHero").textContent=primeiroNome?"Bem-vindo, "+primeiroNome+"!":"Bem-vindo!";
+ if(TELEFONES_ADMIN.includes(clienteAtual.phone)) $("btnAdmin").hidden=false;
  $("dia").min=hojeStr();carregarHorarios();desenhar();
 }
 function restaurarSessao(){
@@ -224,7 +230,7 @@ async function agendar(){
   if(erroAgendamento)throw erroAgendamento;
   const {error:erroItens}=await supabaseClient.from("booking_services").insert(idsServicos.map(id=>({booking_id:agendamento.id,service_id:id})));
   if(erroItens)throw erroItens;
-  const msg="Olá! Meu agendamento foi registrado no site.\n\nNome: "+clienteAtual.name+"\nTelefone: "+clienteAtual.phone+"\nDia: "+br(dia)+"\nHorário: "+hora+"\n\nServiços:\n- "+e.nomes.join("\n- ")+"\nTotal: "+din(e.total)+"\nCódigo: "+agendamento.id+"\n\nPode confirmar, por favor?";
+  const msg="Olá! Novo agendamento:\n\n👤 "+clienteAtual.name+" ("+clienteAtual.phone+")\n📅 "+br(dia)+" às "+hora+"\n✂️ "+e.nomes.join(", ")+"\n💰 "+din(e.total)+"\n🔖 Ref: "+agendamento.id.slice(0,8)+"\n\nConfirma?";
   aviso("Agendamento gravado no banco. Abra o WhatsApp para enviar os detalhes e combinar a confirmação.",true);
   const link="https://wa.me/"+NUMERO+"?text="+encodeURIComponent(msg);const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="Enviar detalhes pelo WhatsApp";$("aviso").appendChild(document.createElement("br"));$("aviso").appendChild(a);window.open(link,"_blank");
  }catch(err){console.error(err);aviso("Não foi possível concluir o agendamento: "+(err.message||"erro no banco de dados")+". Verifique as permissões e a estrutura das tabelas no Supabase.")}
