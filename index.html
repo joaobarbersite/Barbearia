@@ -123,12 +123,12 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
     <h1>Área administrativa</h1>
     <div id="formCriarSenha" hidden>
       <p style="text-align:center;color:var(--suave);margin:0 0 10px">Primeiro acesso: crie uma senha.</p>
-      <label for="novaSenha">Nova senha</label><input id="novaSenha" type="password">
-      <label for="confirmaSenha">Confirme a senha</label><input id="confirmaSenha" type="password">
+      <label for="novaSenha">Nova senha</label><input id="novaSenha" type="password" autocomplete="new-password">
+      <label for="confirmaSenha">Confirme a senha</label><input id="confirmaSenha" type="password" autocomplete="new-password">
       <button class="botao" style="width:100%;margin-top:18px" onclick="criarSenhaAdmin()">Criar senha e entrar</button>
     </div>
     <div id="formDigitarSenha" hidden>
-      <label for="senhaAdmin">Senha</label><input id="senhaAdmin" type="password">
+      <label for="senhaAdmin">Senha</label><input id="senhaAdmin" type="password" autocomplete="new-password">
       <button class="botao" style="width:100%;margin-top:18px" onclick="confirmarSenhaAdmin()">Entrar</button>
     </div>
     <div id="avisoAdmin"></div>
