@@ -317,6 +317,12 @@ async function entrarComSenha(senha){
  mostrarPainelAdmin(data);
 }
 
+function linkWhatsAppConfirmacao(a){
+ const primeiroNome=(a.nome_completo||"").trim().split(/\s+/)[0]||"";
+ const msg="Olá"+(primeiroNome?" "+primeiroNome:"")+"! Seu agendamento na Barbearia do João está confirmado:\n\n📅 "+br(a.data)+" às "+String(a.horario).slice(0,5)+"\n✂️ "+(a.servicos||"-")+"\n💰 "+din(a.total||0)+"\n\nQualquer imprevisto, nos avise por aqui. Te esperamos!";
+ return "https://wa.me/55"+a.telefone+"?text="+encodeURIComponent(msg);
+}
+
 function agruparPorData(itens,pegaData){
  const grupos={};
  itens.forEach(it=>{const d=pegaData(it);(grupos[d]=grupos[d]||[]).push(it)});
@@ -332,7 +338,7 @@ function mostrarPainelAdmin(dados){
  const grupos=agruparPorData(dados,a=>a.data);
  lista.innerHTML=grupos.map(g=>{
   const itensOrdenados=g.itens.slice().sort((x,y)=>String(x.horario).localeCompare(String(y.horario)));
-  const cards=itensOrdenados.map(a=>`<div class="ag-item"><strong>${String(a.horario).slice(0,5)}</strong> — ${a.nome_completo||"-"} · ${a.telefone||"-"}<br>${a.servicos||"Serviço não informado"}<br><small>Status: ${a.status||"Não informado"}</small></div>`).join("");
+  const cards=itensOrdenados.map(a=>`<div class="ag-item"><strong>${String(a.horario).slice(0,5)}</strong> — ${a.nome_completo||"-"} · <a href="${linkWhatsAppConfirmacao(a)}" target="_blank" rel="noopener" style="color:var(--ouro);text-decoration:underline">${a.telefone||"-"}</a><br>${a.servicos||"Serviço não informado"}${a.total?(" — "+din(a.total)):""}<br><small>Status: ${a.status||"Não informado"}</small></div>`).join("");
   return `<h3 style="color:var(--ouro);margin:18px 0 10px">📅 ${br(g.data)}</h3><div style="display:grid;gap:10px">${cards}</div>`;
  }).join("");
  status.hidden=true;lista.hidden=false;
