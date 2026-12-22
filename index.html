@@ -289,7 +289,7 @@ async function confirmarSenhaAdmin(){
 
 async function entrarComSenha(senha){
  const {data,error}=await supabaseClient.rpc("admin_entrar",{p_telefone:clienteAtual.phone,p_senha:senha});
- if(error){avisoAdminMsg("Senha incorreta.");return}
+ if(error){avisoAdminMsg("Erro: "+error.message+" (telefone enviado: "+clienteAtual.phone+")");console.error(error);return}
  mostrarPainelAdmin(data);
 }
 
