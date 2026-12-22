@@ -57,6 +57,10 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
 .modal-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
 .modal-topo h2{margin:0;text-align:left;font-size:1.5rem}
 .fechar{background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:6px;padding:8px 12px;cursor:pointer}
+.menu-admin{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--texto);padding:12px 20px;cursor:pointer;font-size:.95rem}
+.menu-admin.ativo{background:var(--laranja);color:#fff;font-weight:bold}
+.dia-semana{background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:16px 20px}
+.dia-semana label{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0}
 @media(max-width:500px){.topo{padding:12px}.logo{font-size:1rem;letter-spacing:1px}.topo .botao{padding:10px 12px;font-size:.85rem}.login-caixa{padding:22px}.hero{padding-top:48px;padding-bottom:40px}.hero p{letter-spacing:.09em}.hero h1{font-size:clamp(2.15rem,10vw,3.2rem)}}
 </style>
 </head>
@@ -141,20 +145,36 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
     <span class="logo">PAINEL ADMIN</span>
     <button class="botao" type="button" onclick="mostrarEscolha()">Voltar</button>
   </header>
-  <div class="secao"><div class="conteudo">
-    <div id="statusAdminCarregamento" style="text-align:center;color:var(--suave);padding:30px">Carregando agendamentos...</div>
-    <table id="tabelaAdmin" hidden style="width:100%;border-collapse:collapse;background:var(--painel);border:1px solid var(--borda);border-radius:10px;overflow:hidden">
-      <thead><tr style="background:#0d1426">
-        <th style="padding:12px;color:var(--ouro);text-align:left">Data</th>
-        <th style="padding:12px;color:var(--ouro);text-align:left">Horário</th>
-        <th style="padding:12px;color:var(--ouro);text-align:left">Cliente</th>
-        <th style="padding:12px;color:var(--ouro);text-align:left">Telefone</th>
-        <th style="padding:12px;color:var(--ouro);text-align:left">Serviços</th>
-        <th style="padding:12px;color:var(--ouro);text-align:left">Status</th>
-      </tr></thead>
-      <tbody id="corpoTabelaAdmin"></tbody>
-    </table>
-  </div></div>
+  <div style="display:flex;align-items:flex-start">
+    <nav style="width:230px;flex-shrink:0;border-right:1px solid var(--borda);padding:20px 0;min-height:70vh">
+      <button class="menu-admin ativo" id="menuAgendamentos" onclick="mostrarSecaoAdmin('agendamentos')">📋 Agendamentos</button>
+      <button class="menu-admin" id="menuHorarios" onclick="mostrarSecaoAdmin('horarios')">🕒 Horários de funcionamento</button>
+    </nav>
+    <div style="flex:1;padding:24px 20px">
+      <div id="secaoAgendamentos">
+        <div id="statusAdminCarregamento" style="text-align:center;color:var(--suave);padding:30px">Carregando agendamentos...</div>
+        <table id="tabelaAdmin" hidden style="width:100%;border-collapse:collapse;background:var(--painel);border:1px solid var(--borda);border-radius:10px;overflow:hidden">
+          <thead><tr style="background:#0d1426">
+            <th style="padding:12px;color:var(--ouro);text-align:left">Data</th>
+            <th style="padding:12px;color:var(--ouro);text-align:left">Horário</th>
+            <th style="padding:12px;color:var(--ouro);text-align:left">Cliente</th>
+            <th style="padding:12px;color:var(--ouro);text-align:left">Telefone</th>
+            <th style="padding:12px;color:var(--ouro);text-align:left">Serviços</th>
+            <th style="padding:12px;color:var(--ouro);text-align:left">Status</th>
+          </tr></thead>
+          <tbody id="corpoTabelaAdmin"></tbody>
+        </table>
+      </div>
+      <div id="secaoHorarios" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+          <button class="botao claro" onclick="mudarSemana(-1)">◀ Semana anterior</button>
+          <strong id="labelSemana" style="color:var(--ouro)"></strong>
+          <button class="botao claro" onclick="mudarSemana(1)">Próxima semana ▶</button>
+        </div>
+        <div id="diasSemana" style="display:grid;gap:14px"></div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <div id="modalAgendamentos" class="modal-fundo" hidden onclick="if(event.target===this)fecharMeusAgendamentos()">
@@ -287,26 +307,124 @@ async function confirmarSenhaAdmin(){
  await entrarComSenha($("senhaAdmin").value.trim());
 }
 
+let senhaAdminAtual=null;
 async function entrarComSenha(senha){
  const {data,error}=await supabaseClient.rpc("admin_entrar",{p_telefone:clienteAtual.phone,p_senha:senha});
- if(error){avisoAdminMsg("Erro: "+error.message+" (telefone enviado: "+clienteAtual.phone+")");console.error(error);return}
+ if(error){avisoAdminMsg("Erro: "+error.message);console.error(error);return}
+ senhaAdminAtual=senha;
  mostrarPainelAdmin(data);
 }
 
 function mostrarPainelAdmin(dados){
  $("telaSenhaAdmin").hidden=true;$("painelAdmin").hidden=false;
+ mostrarSecaoAdmin("agendamentos");
  const status=$("statusAdminCarregamento"),tabela=$("tabelaAdmin"),corpo=$("corpoTabelaAdmin");
+ status.hidden=false;tabela.hidden=true;
  if(!dados||!dados.length){status.textContent="Nenhum agendamento registrado ainda.";return}
  corpo.innerHTML=dados.map(a=>`<tr><td style="padding:12px;border-bottom:1px solid var(--borda)">${br(a.data)}</td><td style="padding:12px;border-bottom:1px solid var(--borda)">${String(a.horario).slice(0,5)}</td><td style="padding:12px;border-bottom:1px solid var(--borda)">${a.nome_completo||"-"}</td><td style="padding:12px;border-bottom:1px solid var(--borda)">${a.telefone||"-"}</td><td style="padding:12px;border-bottom:1px solid var(--borda)">${a.servicos||"-"}</td><td style="padding:12px;border-bottom:1px solid var(--borda)">${a.status||"-"}</td></tr>`).join("");
  status.hidden=true;tabela.hidden=false;
 }
-const HORARIOS=[];for(let h=8;h<18;h++){const hh=(h<10?"0":"")+h;HORARIOS.push(hh+":00",hh+":30")}HORARIOS.push("18:00","18:30");
-function carregarHorarios(){
+
+function mostrarSecaoAdmin(qual){
+ $("menuAgendamentos").classList.toggle("ativo",qual==="agendamentos");
+ $("menuHorarios").classList.toggle("ativo",qual==="horarios");
+ $("secaoAgendamentos").hidden=qual!=="agendamentos";
+ $("secaoHorarios").hidden=qual!=="horarios";
+ if(qual==="horarios") carregarSemanaHorarios();
+}
+
+let semanaOffset=0;
+const NOMES_DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function segundaDaSemana(offsetSemanas){
+ const hoje=new Date();
+ const diaSemana=hoje.getDay();
+ const diffParaSegunda=diaSemana===0?-6:1-diaSemana;
+ return new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+diffParaSegunda+offsetSemanas*7);
+}
+function formatarDataISO(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function mudarSemana(delta){semanaOffset+=delta;carregarSemanaHorarios()}
+
+async function carregarSemanaHorarios(){
+ const segunda=segundaDaSemana(semanaOffset);
+ const dias=[];for(let i=0;i<7;i++){const d=new Date(segunda);d.setDate(d.getDate()+i);dias.push(d)}
+ const inicioISO=formatarDataISO(dias[0]),fimISO=formatarDataISO(dias[6]);
+ $("labelSemana").textContent=br(inicioISO)+" a "+br(fimISO);
+ const {data:overrides,error}=await supabaseClient.from("horarios_funcionamento").select("data,aberto,hora_inicio,hora_fim").gte("data",inicioISO).lte("data",fimISO);
+ if(error){$("diasSemana").textContent="Erro ao carregar: "+error.message;return}
+ const porData={};(overrides||[]).forEach(o=>porData[o.data]=o);
+ $("diasSemana").innerHTML=dias.map(d=>{
+  const iso=formatarDataISO(d);
+  const nomeDia=NOMES_DIAS[d.getDay()];
+  const ov=porData[iso];
+  const modo=ov?(!ov.aberto?"fechado":(ov.hora_inicio&&ov.hora_fim?"custom":"diatodo")):(d.getDay()===0?"fechado":"diatodo");
+  const inicioAtual=ov&&ov.hora_inicio?ov.hora_inicio.slice(0,5):"08:00";
+  const fimAtual=ov&&ov.hora_fim?ov.hora_fim.slice(0,5):"18:30";
+  return `<div class="dia-semana">
+    <strong style="color:var(--ouro)">${nomeDia} — ${br(iso)}</strong>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+      <label><input type="radio" name="modo-${iso}" value="diatodo" ${modo==="diatodo"?"checked":""} onchange="atualizarModoDia('${iso}')"> Dia todo (08:00–18:30)</label>
+      <label><input type="radio" name="modo-${iso}" value="fechado" ${modo==="fechado"?"checked":""} onchange="atualizarModoDia('${iso}')"> Fechado</label>
+      <label><input type="radio" name="modo-${iso}" value="custom" ${modo==="custom"?"checked":""} onchange="atualizarModoDia('${iso}')"> Horário personalizado</label>
+    </div>
+    <div id="custom-${iso}" style="display:${modo==="custom"?"flex":"none"};gap:10px;margin-top:10px;align-items:center">
+      <input type="time" id="inicio-${iso}" value="${inicioAtual}" style="width:auto">
+      <span>até</span>
+      <input type="time" id="fim-${iso}" value="${fimAtual}" style="width:auto">
+    </div>
+    <div style="margin-top:12px">
+      <button class="botao" onclick="salvarDia('${iso}')">Salvar</button>
+      <span id="status-${iso}" style="margin-left:10px;font-size:.85rem;color:var(--suave)"></span>
+    </div>
+  </div>`;
+ }).join("");
+}
+
+function atualizarModoDia(iso){
+ const modo=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
+ $("custom-"+iso).style.display=modo==="custom"?"flex":"none";
+}
+
+async function salvarDia(iso){
+ const modo=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
+ let aberto,inicio=null,fim=null;
+ if(modo==="fechado"){aberto=false}
+ else if(modo==="diatodo"){aberto=true}
+ else{
+  aberto=true;inicio=$("inicio-"+iso).value;fim=$("fim-"+iso).value;
+  if(!inicio||!fim){$("status-"+iso).textContent="Preencha os dois horários.";return}
+ }
+ const statusEl=$("status-"+iso);
+ statusEl.textContent="Salvando...";
+ const {error}=await supabaseClient.rpc("admin_definir_horario",{p_telefone:clienteAtual.phone,p_senha:senhaAdminAtual,p_data:iso,p_aberto:aberto,p_hora_inicio:inicio,p_hora_fim:fim});
+ statusEl.textContent=error?("Erro: "+error.message):"Salvo!";
+}
+function gerarFaixaHorarios(inicio,fim){
+ const lista=[];
+ let [h,m]=inicio.split(":").map(Number);
+ const [hf,mf]=fim.split(":").map(Number);
+ while(h<hf || (h===hf && m<=mf)){
+  lista.push((h<10?"0":"")+h+":"+(m===0?"00":String(m)));
+  m+=30; if(m>=60){m=0;h++}
+ }
+ return lista;
+}
+const DEFAULT_HORARIOS=gerarFaixaHorarios("08:00","18:30");
+async function carregarHorarios(){
  const dia=$("dia").value,s=$("hora");
  if(!dia){s.innerHTML='<option value="">Escolha o dia primeiro</option>';return}
- const data=new Date(dia+"T12:00:00");
- if(data.getDay()===0){s.innerHTML='<option value="">A barbearia não abre aos domingos</option>';return}
- let lista=HORARIOS.slice();
+ s.innerHTML='<option value="">Carregando...</option>';
+ let lista;
+ try{
+  const {data:ov,error}=await supabaseClient.from("horarios_funcionamento").select("aberto,hora_inicio,hora_fim").eq("data",dia).maybeSingle();
+  if(error)throw error;
+  if(ov){
+   if(!ov.aberto){s.innerHTML='<option value="">A barbearia não abre nesse dia</option>';return}
+   lista=(ov.hora_inicio&&ov.hora_fim)?gerarFaixaHorarios(ov.hora_inicio.slice(0,5),ov.hora_fim.slice(0,5)):DEFAULT_HORARIOS.slice();
+  }else{
+   if(new Date(dia+"T12:00:00").getDay()===0){s.innerHTML='<option value="">A barbearia não abre aos domingos</option>';return}
+   lista=DEFAULT_HORARIOS.slice();
+  }
+ }catch(err){console.error(err);lista=DEFAULT_HORARIOS.slice()}
  if(dia===hojeStr()){const agora=new Date(),min=agora.getHours()*60+agora.getMinutes();lista=lista.filter(x=>{const p=x.split(":");return Number(p[0])*60+Number(p[1])>min})}
  s.innerHTML=lista.length?'<option value="">Selecione um horário</option>'+lista.map(x=>`<option value="${x}">${x}</option>`).join(""):'<option value="">Sem horários disponíveis neste dia</option>';
 }
@@ -315,7 +433,7 @@ async function agendar(){
  if(!clienteAtual){aviso("Entre novamente para continuar.");return}
  if(!e.itens.length){aviso("Escolha pelo menos um serviço.");location.hash="servicos";return}
  if(!dia||!hora){aviso("Escolha o dia e o horário.");return}
- if(new Date(dia+"T12:00:00").getDay()===0||dia<hojeStr()){aviso("Escolha uma data válida, de segunda a sábado.");return}
+ if(dia<hojeStr()){aviso("Escolha uma data válida.");return}
  if(dia===hojeStr()){const p=hora.split(":");if(Number(p[0])*60+Number(p[1])<=new Date().getHours()*60+new Date().getMinutes()){aviso("Esse horário já passou. Escolha outro.");return}}
  botao.disabled=true;botao.textContent="Salvando agendamento...";
  try{
