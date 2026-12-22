@@ -275,7 +275,7 @@ async function abrirAreaAdmin(){
 }
 
 async function criarSenhaAdmin(){
- const s1=$("novaSenha").value,s2=$("confirmaSenha").value;
+ const s1=$("novaSenha").value.trim(),s2=$("confirmaSenha").value.trim();
  if(s1.length<4){avisoAdminMsg("A senha precisa ter pelo menos 4 caracteres.");return}
  if(s1!==s2){avisoAdminMsg("As senhas não conferem.");return}
  const {error}=await supabaseClient.rpc("admin_criar_senha",{p_telefone:clienteAtual.phone,p_senha:s1});
@@ -284,7 +284,7 @@ async function criarSenhaAdmin(){
 }
 
 async function confirmarSenhaAdmin(){
- await entrarComSenha($("senhaAdmin").value);
+ await entrarComSenha($("senhaAdmin").value.trim());
 }
 
 async function entrarComSenha(senha){
