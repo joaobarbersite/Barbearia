@@ -59,8 +59,14 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
 .fechar{background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:6px;padding:8px 12px;cursor:pointer}
 .menu-admin{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--texto);padding:12px 20px;cursor:pointer;font-size:.95rem}
 .menu-admin.ativo{background:var(--laranja);color:#fff;font-weight:bold}
-.dia-semana{background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:16px 20px}
-.dia-semana label{display:flex;align-items:center;gap:6px;font-weight:normal;margin:0}
+.semana-dia{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.semana-dia h4{margin:0 0 14px;color:var(--ouro);font-size:1.05rem}
+.opcoes-dia{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.opcao-pilula{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--borda);background:var(--fundo);cursor:pointer;font-size:.9rem;transition:.15s}
+.opcao-pilula input{accent-color:var(--ouro)}
+.opcao-pilula.selecionada{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.horario-custom-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.horario-custom-row input[type=time]{width:auto;padding:10px}
 .admin-layout{display:flex;align-items:flex-start}
 .admin-nav{width:230px;flex-shrink:0;border-right:1px solid var(--borda);padding:20px 0;min-height:70vh}
 .admin-conteudo{flex:1;padding:24px 20px;min-width:0}
@@ -385,9 +391,11 @@ function mudarSemana(delta){semanaOffset+=delta;carregarSemanaHorarios()}
 
 async function carregarSemanaHorarios(){
  const segunda=segundaDaSemana(semanaOffset);
- const dias=[];for(let i=0;i<7;i++){const d=new Date(segunda);d.setDate(d.getDate()+i);dias.push(d)}
- const inicioISO=formatarDataISO(dias[0]),fimISO=formatarDataISO(dias[6]);
+ const diasTodos=[];for(let i=0;i<7;i++){const d=new Date(segunda);d.setDate(d.getDate()+i);diasTodos.push(d)}
+ const inicioISO=formatarDataISO(diasTodos[0]),fimISO=formatarDataISO(diasTodos[6]);
  $("labelSemana").textContent=br(inicioISO)+" a "+br(fimISO);
+ const dias=diasTodos.filter(d=>formatarDataISO(d)>=hojeStr());
+ if(!dias.length){$("diasSemana").innerHTML='<p style="text-align:center;color:var(--suave);padding:30px">Essa semana já passou.</p>';return}
  const {data:overrides,error}=await supabaseClient.from("horarios_funcionamento").select("data,aberto,hora_inicio,hora_fim").gte("data",inicioISO).lte("data",fimISO);
  if(error){$("diasSemana").textContent="Erro ao carregar: "+error.message;return}
  const porData={};(overrides||[]).forEach(o=>porData[o.data]=o);
@@ -398,19 +406,20 @@ async function carregarSemanaHorarios(){
   const modo=ov?(!ov.aberto?"fechado":(ov.hora_inicio&&ov.hora_fim?"custom":"diatodo")):(d.getDay()===0?"fechado":"diatodo");
   const inicioAtual=ov&&ov.hora_inicio?ov.hora_inicio.slice(0,5):"08:00";
   const fimAtual=ov&&ov.hora_fim?ov.hora_fim.slice(0,5):"18:30";
-  return `<div class="dia-semana">
-    <strong style="color:var(--ouro)">${nomeDia} — ${br(iso)}</strong>
-    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
-      <label><input type="radio" name="modo-${iso}" value="diatodo" ${modo==="diatodo"?"checked":""} onchange="atualizarModoDia('${iso}')"> Dia todo (08:00–18:30)</label>
-      <label><input type="radio" name="modo-${iso}" value="fechado" ${modo==="fechado"?"checked":""} onchange="atualizarModoDia('${iso}')"> Fechado</label>
-      <label><input type="radio" name="modo-${iso}" value="custom" ${modo==="custom"?"checked":""} onchange="atualizarModoDia('${iso}')"> Horário personalizado</label>
+  const pilula=(valor,rotulo)=>`<label class="opcao-pilula${modo===valor?" selecionada":""}" id="pilula-${iso}-${valor}"><input type="radio" name="modo-${iso}" value="${valor}" ${modo===valor?"checked":""} onchange="atualizarModoDia('${iso}')">${rotulo}</label>`;
+  return `<div class="semana-dia">
+    <h4>${nomeDia} — ${br(iso)}</h4>
+    <div class="opcoes-dia">
+      ${pilula("diatodo","Dia todo (08:00–18:30)")}
+      ${pilula("fechado","Fechado")}
+      ${pilula("custom","Horário personalizado")}
     </div>
-    <div id="custom-${iso}" style="display:${modo==="custom"?"flex":"none"};gap:10px;margin-top:10px;align-items:center">
-      <input type="time" id="inicio-${iso}" value="${inicioAtual}" style="width:auto">
+    <div class="horario-custom-row" id="custom-${iso}" style="display:${modo==="custom"?"flex":"none"}">
+      <input type="time" id="inicio-${iso}" value="${inicioAtual}">
       <span>até</span>
-      <input type="time" id="fim-${iso}" value="${fimAtual}" style="width:auto">
+      <input type="time" id="fim-${iso}" value="${fimAtual}">
     </div>
-    <div style="margin-top:12px">
+    <div>
       <button class="botao" onclick="salvarDia('${iso}')">Salvar</button>
       <span id="status-${iso}" style="margin-left:10px;font-size:.85rem;color:var(--suave)"></span>
     </div>
@@ -419,8 +428,11 @@ async function carregarSemanaHorarios(){
 }
 
 function atualizarModoDia(iso){
- const modo=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
- $("custom-"+iso).style.display=modo==="custom"?"flex":"none";
+ const selecionado=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
+ ["diatodo","fechado","custom"].forEach(v=>{
+  document.getElementById(`pilula-${iso}-${v}`).classList.toggle("selecionada",v===selecionado);
+ });
+ $("custom-"+iso).style.display=selecionado==="custom"?"flex":"none";
 }
 
 async function salvarDia(iso){
