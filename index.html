@@ -20,7 +20,9 @@
 .botoes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:26px}
 .secao{padding:26px 20px}.conteudo{max-width:1100px;margin:0 auto}
 h2{text-align:center;font-family:Georgia,serif;font-size:2rem;margin:0 0 20px;color:var(--ouro)}
-.catalogo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.catalogo{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.catalogo{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.catalogo{grid-template-columns:1fr}.foto{height:200px}}
 .card{background:var(--painel);border:2px solid var(--borda);border-radius:10px;overflow:hidden;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
 .card.ativo{border-color:var(--ouro)}.foto{height:170px;background:#1b2744 center/cover no-repeat}
 .info{padding:14px;text-align:center;display:flex;flex-direction:column;flex:1}
@@ -69,18 +71,28 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
 .horario-custom-row input[type=time]{width:auto;padding:10px}
 .admin-layout{display:flex;align-items:flex-start}
 .admin-nav{width:230px;flex-shrink:0;border-right:1px solid var(--borda);padding:20px 0;min-height:70vh}
-.admin-conteudo{flex:1;padding:24px 20px;min-width:0}
+.admin-conteudo{flex:1;padding:24px 28px;min-width:0;max-width:900px}
+.titulo-secao-admin{color:var(--ouro);font-family:Georgia,serif;font-size:1.5rem;margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--borda)}
+.semana-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.status-badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:bold;background:#3a2e12;color:var(--ouro)}
+.ag-item-admin{background:var(--fundo);border:1px solid var(--borda);border-radius:8px;padding:16px}
+.ag-item-admin .linha-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.ag-item-admin .hora{color:var(--ouro);font-weight:bold;font-size:1.05rem}
+.ag-item-admin .servicos{color:var(--texto);font-size:.92rem;margin-bottom:6px}
 .btn-menu-mobile,.fechar-menu-mobile{display:none}
 @media(max-width:700px){
  .admin-layout{flex-direction:column}
- .admin-conteudo{padding:16px}
+ .admin-conteudo{padding:16px;max-width:100%}
+ .titulo-secao-admin{font-size:1.25rem}
  .btn-menu-mobile{display:block;width:100%;margin-bottom:16px}
  .admin-nav{display:none;position:fixed;inset:0;z-index:40;background:var(--fundo);padding:20px;overflow-y:auto}
  .admin-nav.aberto{display:block}
  .fechar-menu-mobile{display:block;width:100%;margin-bottom:18px;background:transparent;border:1px solid var(--borda);color:var(--texto);padding:12px;border-radius:6px;cursor:pointer;font-size:1rem}
  .menu-admin{font-size:1.05rem;padding:16px 10px}
+ .semana-nav{flex-direction:column;align-items:stretch}
+ .semana-nav strong{text-align:center;order:-1}
 }
-@media(max-width:500px){.topo{padding:12px}.logo{font-size:1rem;letter-spacing:1px}.topo .botao{padding:10px 12px;font-size:.85rem}.login-caixa{padding:22px}.hero{padding-top:48px;padding-bottom:40px}.hero p{letter-spacing:.09em}.hero h1{font-size:clamp(2.15rem,10vw,3.2rem)}}
+@media(max-width:500px){.topo{padding:12px;flex-direction:column;align-items:stretch;gap:10px}.topo>div{width:100%}.topo>div .botao{flex:1}.logo{font-size:1rem;letter-spacing:1px;text-align:center}.topo .botao{padding:10px 12px;font-size:.85rem}.login-caixa{padding:22px}.hero{padding-top:48px;padding-bottom:40px}.hero p{letter-spacing:.09em}.hero h1{font-size:clamp(2.15rem,10vw,3.2rem)}}
 </style>
 </head>
 <body>
@@ -177,11 +189,13 @@ footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;pa
     <div class="admin-conteudo">
       <button class="botao claro btn-menu-mobile" type="button" onclick="toggleMenuAdmin(true)">☰ Menu</button>
       <div id="secaoAgendamentos">
+        <h2 class="titulo-secao-admin">📋 Agendamentos</h2>
         <div id="statusAdminCarregamento" style="text-align:center;color:var(--suave);padding:30px">Carregando agendamentos...</div>
         <div id="listaAdmin" hidden></div>
       </div>
       <div id="secaoHorarios" hidden>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+        <h2 class="titulo-secao-admin">🕒 Horários de funcionamento</h2>
+        <div class="semana-nav">
           <button class="botao claro" onclick="mudarSemana(-1)">◀ Semana anterior</button>
           <strong id="labelSemana" style="color:var(--ouro)"></strong>
           <button class="botao claro" onclick="mudarSemana(1)">Próxima semana ▶</button>
@@ -205,7 +219,7 @@ const SUPABASE_URL="https://wmmpsszkcnnmzifquxcw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtbXBzc3prY25ubXppZnF1eGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTY0MTYsImV4cCI6MjExMzM3MjQxNn0.KQ0-ipNv22rsgOJdE1vJvOYd9hai6VsupXmv7kA6TFA";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const NUMERO="556798074260";
-const TELEFONES_ADMIN=["21959435252","67998074260"];
+const TELEFONES_ADMIN=["2159435252","6798074260"];
 const servicos=[
  {nome:"Corte completo + Degradê (Tesoura)",desc:"Corte na tesoura com degradê",preco:35,foto:"corte-tesoura.jpg"},
  {nome:"Corte completo + Degradê (Máquina)",desc:"Corte na máquina com acabamento",preco:30,foto:"corte-maquina.jpg"},
@@ -231,10 +245,17 @@ function alternar(i){selecionados[i]=!selecionados[i];desenhar()}
 function aviso(msg,ok=false){const a=$("aviso");a.className=ok?"ok":"erro";a.textContent=msg}
 function avisoLogin(msg,ok=false){const a=$("avisoLogin");a.className=ok?"ok":"erro";a.textContent=msg}
 
+const DDD_PADRAO="67";
 function telefoneLimpo(v) {
   let limpo = v.replace(/\D/g, "");
   if (limpo.length >= 12 && limpo.startsWith("55")) {
     limpo = limpo.substring(2);
+  }
+  if (limpo.length === 8 || limpo.length === 9) {
+    limpo = DDD_PADRAO + limpo;
+  }
+  if (limpo.length === 11) {
+    limpo = limpo.slice(0,2) + limpo.slice(3);
   }
   return limpo;
 }
@@ -251,7 +272,7 @@ function extrairPrimeiroNome(v) {
 }
 
 function telefoneValido(t) {
-  return /^[1-9][1-9]\d{8,9}$/.test(t);
+  return /^[1-9][1-9]\d{8}$/.test(t);
 }
 
 async function entrar(event){
@@ -360,7 +381,15 @@ function mostrarPainelAdmin(dados){
  const grupos=agruparPorData(dados,a=>a.data);
  lista.innerHTML=grupos.map(g=>{
   const itensOrdenados=g.itens.slice().sort((x,y)=>String(x.horario).localeCompare(String(y.horario)));
-  const cards=itensOrdenados.map(a=>`<div class="ag-item"><strong>${String(a.horario).slice(0,5)}</strong> — ${a.nome_completo||"-"} · <a href="${linkWhatsAppConfirmacao(a)}" target="_blank" rel="noopener" style="color:var(--ouro);text-decoration:underline">${a.telefone||"-"}</a><br>${a.servicos||"Serviço não informado"}${a.total?(" — "+din(a.total)):""}<br><small>Status: ${a.status||"Não informado"}</small></div>`).join("");
+  const cards=itensOrdenados.map(a=>`<div class="ag-item-admin">
+    <div class="linha-topo">
+      <span class="hora">${String(a.horario).slice(0,5)}</span>
+      <span>${a.nome_completo||"-"}</span>
+      <a href="${linkWhatsAppConfirmacao(a)}" target="_blank" rel="noopener" style="color:var(--ouro);text-decoration:underline">${a.telefone||"-"}</a>
+      <span class="status-badge">${a.status||"Não informado"}</span>
+    </div>
+    <div class="servicos">${a.servicos||"Serviço não informado"}${a.total?(" — "+din(a.total)):""}</div>
+  </div>`).join("");
   return `<h3 style="color:var(--ouro);margin:18px 0 10px">📅 ${br(g.data)}</h3><div style="display:grid;gap:10px">${cards}</div>`;
  }).join("");
  status.hidden=true;lista.hidden=false;
