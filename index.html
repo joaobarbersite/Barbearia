@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbearia do João</title>
+<style>
+:root{--fundo:#0a0f1c;--painel:#121a2e;--borda:#24304d;--ouro:#e8a317;--laranja:#e07b00;--texto:#e8edf5;--suave:#9aa7bf}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,sans-serif;background:var(--fundo);color:var(--texto)}
+[hidden]{display:none!important}
+.topo{position:sticky;top:0;z-index:10;background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:10px}
+.logo{font-family:Georgia,serif;font-weight:bold;letter-spacing:2px;color:var(--ouro);text-decoration:none;font-size:1.2rem}
+.botao{background:var(--laranja);color:#fff;border:0;padding:12px 22px;border-radius:6px;font-weight:bold;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block}
+.botao.claro{background:transparent;border:1px solid var(--ouro);color:var(--ouro)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(32px,5vw,56px) 20px clamp(26px,4vw,40px);background:radial-gradient(ellipse at 50% 0%,#1b2a49 0%,#0f1830 48%,#0a0f1c 100%);position:relative;overflow:hidden}
+.hero:after{content:"";width:76px;height:3px;border-radius:3px;background:var(--laranja);margin-top:24px;box-shadow:0 0 18px #e07b0066}
+.hero p{color:var(--suave);margin:0 0 13px;font-size:clamp(.82rem,2vw,1rem);letter-spacing:.13em;text-transform:uppercase;line-height:1.6}
+.hero h1{font-family:Georgia,serif;font-size:clamp(2.1rem,5.5vw,3.4rem);line-height:1.12;letter-spacing:.015em;color:var(--ouro);margin:0;font-weight:700;text-wrap:balance}
+.hero .convite{color:var(--texto);font-size:clamp(1rem,2.6vw,1.25rem);letter-spacing:.015em;text-transform:none;margin:18px 0 0;font-weight:600}
+.botoes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.secao{padding:22px 20px}.conteudo{max-width:1200px;margin:0 auto}
+h2{text-align:center;font-family:Georgia,serif;font-size:2rem;margin:0 0 20px;color:var(--ouro)}
+.catalogo{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.catalogo{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.catalogo{grid-template-columns:1fr}.foto{height:180px}}
+.card{background:var(--painel);border:2px solid var(--borda);border-radius:10px;overflow:hidden;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+.card.ativo{border-color:var(--ouro)}.foto{height:140px;background:#1b2744 center/cover no-repeat}
+.info{padding:12px;text-align:center;display:flex;flex-direction:column;flex:1}
+.info b{display:block;margin-bottom:3px;font-size:.92rem}.info small{display:block;color:var(--suave);min-height:30px;font-size:.8rem}
+.preco{display:block;margin:auto 0 8px;padding-top:6px;font-weight:bold;color:var(--ouro);font-size:1.1rem}
+.sel{align-self:center;background:var(--borda);color:var(--texto);border:0;border-radius:5px;padding:9px 20px;font-weight:bold;cursor:pointer}
+.ativo .sel{background:var(--laranja);color:#fff}.barra-total{text-align:center;margin-top:26px;font-size:1.3rem;font-weight:bold;color:var(--ouro)}
+.plano{max-width:380px;margin:0 auto;background:var(--painel);border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+.plano .cab{text-align:center;padding:20px 10px;border-bottom:1px solid var(--borda)}
+.plano .cab b{display:block;margin-bottom:6px}.plano .cab span{font-size:1.8rem;font-weight:bold;color:var(--ouro)}
+.plano ul{list-style:none;margin:0;padding:18px 22px;font-size:.92rem}.plano li{padding:6px 0}.plano li::before{content:"✓ ";color:var(--ouro);font-weight:bold}
+.plano .botao{display:block;margin:0 22px 22px;width:calc(100% - 44px);text-align:center}
+.form{max-width:480px;margin:0 auto;background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:24px}
+label{display:block;margin:14px 0 4px;font-weight:bold;font-size:.9rem;color:var(--suave)}
+input,select{width:100%;padding:11px;border-radius:6px;border:1px solid var(--borda);background:var(--fundo);color:var(--texto);font-size:1rem}
+#resumo{margin-top:16px;padding:12px;background:var(--fundo);border-left:3px solid var(--laranja);border-radius:6px;font-size:.92rem}
+#aviso,#avisoLogin{margin-top:16px;padding:12px;border-radius:6px;font-size:.95rem;display:none}
+#aviso.erro,#avisoLogin.erro{display:block;background:#3a1620;border:1px solid #7a2a3a}
+#aviso.ok,#avisoLogin.ok{display:block;background:#12301d;border:1px solid #25623a}
+.enviar{width:100%;margin-top:18px;padding:14px;border:0;border-radius:6px;background:#25d366;color:#000;font-size:1.1rem;font-weight:bold;cursor:pointer}
+.enviar:disabled{opacity:.6;cursor:wait}
+footer{border-top:1px solid var(--borda);color:var(--suave);text-align:center;padding:30px 20px}
+.zap{position:fixed;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:20}
+.tela-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#172442,var(--fundo) 65%)}
+.login-caixa{width:100%;max-width:430px;background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:28px;box-shadow:0 15px 45px #0006}
+.login-caixa h1{text-align:center;font-family:Georgia,serif;color:var(--ouro);font-size:1.8rem;margin:0 0 8px}
+.login-caixa p{text-align:center;color:var(--suave);line-height:1.5;margin:0 0 18px}
+.login-caixa .botao{width:100%;margin-top:18px}
+#listaAgendamentos{display:grid;gap:12px}
+.ag-item{background:var(--fundo);border:1px solid var(--borda);border-radius:8px;padding:14px}
+.ag-item strong{color:var(--ouro)}.ag-item small{color:var(--suave)}
+.modal-fundo{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:22px}
+.modal-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.modal-topo h2{margin:0;text-align:left;font-size:1.5rem}
+.fechar{background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:6px;padding:8px 12px;cursor:pointer}
+.menu-admin{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--texto);padding:12px 20px;cursor:pointer;font-size:.95rem}
+.menu-admin.ativo{background:var(--laranja);color:#fff;font-weight:bold}
+.semana-dia{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:15px 18px;margin-bottom:12px}
+.semana-dia h4{margin:0 0 12px;color:var(--ouro);font-size:1rem}
+.opcoes-dia{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.opcao-pilula{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid var(--borda);background:var(--fundo);cursor:pointer;font-size:.87rem;transition:.15s}
+.opcao-pilula input{accent-color:var(--ouro)}
+.opcao-pilula.selecionada{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.horario-custom-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.horario-custom-row input[type=time]{width:auto;padding:10px}
+.admin-layout{display:flex;align-items:flex-start}
+.admin-nav{width:230px;flex-shrink:0;border-right:1px solid var(--borda);padding:20px 0;min-height:70vh}
+.admin-conteudo{flex:1;padding:22px 26px;min-width:0;max-width:960px}
+.titulo-secao-admin{color:var(--ouro);font-family:Georgia,serif;font-size:1.35rem;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--borda)}
+.semana-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.status-badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:bold;background:#3a2e12;color:var(--ouro)}
+.ag-item-admin{background:var(--fundo);border:1px solid var(--borda);border-radius:8px;padding:13px 16px}
+.ag-item-admin .linha-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.ag-item-admin .hora{color:var(--ouro);font-weight:bold;font-size:1.05rem}
+.ag-item-admin .servicos{color:var(--texto);font-size:.92rem;margin-bottom:6px}
+.btn-menu-mobile,.fechar-menu-mobile{display:none}
+@media(max-width:700px){
+ .admin-layout{flex-direction:column}
+ .admin-conteudo{padding:16px;max-width:100%}
+ .titulo-secao-admin{font-size:1.25rem}
+ .btn-menu-mobile{display:block;width:100%;margin-bottom:16px}
+ .admin-nav{display:none;position:fixed;inset:0;z-index:40;background:var(--fundo);padding:20px;overflow-y:auto}
+ .admin-nav.aberto{display:block}
+ .fechar-menu-mobile{display:block;width:100%;margin-bottom:18px;background:transparent;border:1px solid var(--borda);color:var(--texto);padding:12px;border-radius:6px;cursor:pointer;font-size:1rem}
+ .menu-admin{font-size:1.05rem;padding:16px 10px}
+ .semana-nav{flex-direction:column;align-items:stretch}
+ .semana-nav strong{text-align:center;order:-1}
+}
+@media(max-width:500px){.topo{padding:12px;flex-direction:column;align-items:stretch;gap:10px}.topo>div{width:100%}.topo>div .botao{flex:1}.logo{font-size:1rem;letter-spacing:1px;text-align:center}.topo .botao{padding:10px 12px;font-size:.85rem}.login-caixa{padding:22px}.hero{padding-top:48px;padding-bottom:40px}.hero p{letter-spacing:.09em}.hero h1{font-size:clamp(2.15rem,10vw,3.2rem)}}
+</style>
+</head>
+<body>
+<section id="telaLogin" class="tela-login">
+  <div class="login-caixa">
+    <h1>Bem-vindo!</h1>
+    <p>Para entrar, informe seu nome e telefone. Usamos só o primeiro nome e o telefone para identificar seus agendamentos.</p>
+    <form id="formLogin" onsubmit="entrar(event)">
+      <label for="loginNome">Seu nome</label><input id="loginNome" type="text" placeholder="Digite seu nome" autocomplete="given-name" required>
+      <small style="display:block;color:var(--suave);margin-top:6px;font-size:.8rem">Pode digitar o nome completo: só o primeiro nome é usado.</small>
+      <label for="loginTelefone">Seu telefone com DDD</label><input id="loginTelefone" type="tel" placeholder="(67) 99999-9999" autocomplete="tel" required>
+      <button class="botao" id="entrarBtn" type="submit">Entrar na barbearia</button>
+      <div id="avisoLogin"></div>
+    </form>
+  </div>
+</section>
+
+<div id="site" hidden>
+<header class="topo">
+  <a class="logo" href="#inicio">BARBEARIA DO JOÃO</a>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+    <button class="botao claro" id="btnAdmin" type="button" onclick="mostrarEscolha()" hidden>Área administrativa</button>
+    <button class="botao" type="button" onclick="abrirMeusAgendamentos()">Meus agendamentos</button>
+    <button class="botao claro" type="button" onclick="sair()">Sair</button>
+  </div>
+</header>
+<section class="hero" id="inicio">
+  <p>Excelência em cada detalhe do seu corte.</p>
+  <h1 id="saudacaoHero">Bem-vindo!</h1>
+  <p class="convite">Vamos agendar um serviço?</p>
+</section>
+<section class="secao" id="servicos"><div class="conteudo">
+  <h2>Serviços</h2><div class="catalogo" id="catalogo"></div><div class="barra-total" id="total">Total: R$ 0,00</div>
+  <div class="botoes"><a class="botao" href="#agendar">Continuar para o agendamento</a></div>
+</div></section>
+<section class="secao" id="plano" style="background:#0d1426"><div class="conteudo"><h2>Plano</h2>
+  <div class="plano"><div class="cab"><b>Plano Mensal</b><span>R$ 75,00</span> /mês</div>
+    <ul><li>2 cortes no mês</li><li>1 sobrancelha no mês</li><li>Válido de segunda a sábado</li></ul>
+    <a class="botao" href="#" onclick="assinar();return false;">Assinar agora</a>
+  </div>
+</div></section>
+<section class="secao" id="agendar"><div class="conteudo"><h2>Agendar horário</h2><div class="form">
+  <p id="clienteAtual" style="color:var(--suave);margin-top:0"></p>
+  <label for="dia">Dia</label><input id="dia" type="date">
+  <label for="hora">Horário</label><select id="hora"><option value="">Escolha os serviços e o dia</option></select>
+  <div id="resumo"></div><div id="aviso"></div>
+  <button class="enviar" id="enviar" onclick="agendar()">Confirmar agendamento</button>
+</div></div></section>
+<footer>
+  <p>R. Takao Massago, 302 - Casa 2 - Vila Toscana, Dourados - MS, 79822-355</p>
+  <p style="color:var(--ouro);font-weight:bold">Barbearia na residência</p>
+  <p>Seg a Sáb, 8h às 18h30</p>
+  <a class="botao claro" href="https://www.google.com/maps/search/?api=1&query=R.+Takao+Massago%2C+302+-+Vila+Toscana%2C+Dourados+-+MS%2C+79822-355" target="_blank" rel="noopener" style="display:inline-block;margin-top:14px">📍 Ver no Maps</a>
+</footer>
+<a class="zap" href="#" onclick="zap('Olá! Vim pelo site e gostaria de um horário!');return false;">💬</a>
+</div>
+
+<section id="telaEscolha" class="tela-login" hidden>
+  <div class="login-caixa">
+    <h1>Bem-vindo!</h1>
+    <p>O que você deseja fazer?</p>
+    <button class="botao" style="width:100%;margin-top:10px" onclick="liberarSite()">Agendar um horário</button>
+    <button class="botao claro" style="width:100%;margin-top:10px" onclick="abrirAreaAdmin()">Área administrativa</button>
+  </div>
+</section>
+
+<section id="telaSenhaAdmin" class="tela-login" hidden>
+  <div class="login-caixa">
+    <h1>Área administrativa</h1>
+    <form onsubmit="event.preventDefault();confirmarSenhaAdmin()">
+      <label for="senhaAdmin">Senha</label><input id="senhaAdmin" type="password" autocomplete="current-password" required>
+      <button class="botao" style="width:100%;margin-top:18px" type="submit">Entrar</button>
+    </form>
+    <div id="avisoAdmin"></div>
+    <button class="botao claro" style="width:100%;margin-top:10px" onclick="mostrarEscolha()">Voltar</button>
+  </div>
+</section>
+
+<section id="painelAdmin" hidden>
+  <header class="topo">
+    <span class="logo">PAINEL ADMIN</span>
+    <div style="display:flex;gap:10px">
+      <button class="botao claro" type="button" onclick="mostrarEscolha()">Voltar</button>
+      <button class="botao" type="button" onclick="sair()">Sair</button>
+    </div>
+  </header>
+  <div class="admin-layout">
+    <nav class="admin-nav" id="adminNav">
+      <button class="fechar-menu-mobile" onclick="toggleMenuAdmin(false)">✕ Fechar menu</button>
+      <button class="menu-admin ativo" id="menuAgendamentos" onclick="mostrarSecaoAdmin('agendamentos')">📋 Agendamentos</button>
+      <button class="menu-admin" id="menuHorarios" onclick="mostrarSecaoAdmin('horarios')">🕒 Horários de funcionamento</button>
+    </nav>
+    <div class="admin-conteudo">
+      <button class="botao claro btn-menu-mobile" type="button" onclick="toggleMenuAdmin(true)">☰ Menu</button>
+      <div id="secaoAgendamentos">
+        <h2 class="titulo-secao-admin">📋 Agendamentos</h2>
+        <div id="statusAdminCarregamento" style="text-align:center;color:var(--suave);padding:30px">Carregando agendamentos...</div>
+        <div id="listaAdmin" hidden></div>
+      </div>
+      <div id="secaoHorarios" hidden>
+        <h2 class="titulo-secao-admin">🕒 Horários de funcionamento</h2>
+        <div class="semana-nav">
+          <button class="botao claro" onclick="mudarSemana(-1)">◀ Semana anterior</button>
+          <strong id="labelSemana" style="color:var(--ouro)"></strong>
+          <button class="botao claro" onclick="mudarSemana(1)">Próxima semana ▶</button>
+        </div>
+        <div id="diasSemana" style="display:grid;gap:14px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="modalAgendamentos" class="modal-fundo" hidden onclick="if(event.target===this)fecharMeusAgendamentos()">
+  <div class="modal">
+    <div class="modal-topo"><h2>Meus agendamentos</h2><button class="fechar" onclick="fecharMeusAgendamentos()">Fechar</button></div>
+    <div id="listaAgendamentos">Carregando...</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://wmmpsszkcnnmzifquxcw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtbXBzc3prY25ubXppZnF1eGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTY0MTYsImV4cCI6MjExMzM3MjQxNn0.KQ0-ipNv22rsgOJdE1vJvOYd9hai6VsupXmv7kA6TFA";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const NUMERO="556798074260";
+const TELEFONES_ADMIN=["2159435252","6798074260"];
+const servicos=[
+ {nome:"Corte completo + Degradê (Tesoura)",desc:"Corte na tesoura com degradê",preco:35,foto:"corte-tesoura.jpg"},
+ {nome:"Corte completo + Degradê (Máquina)",desc:"Corte na máquina com acabamento",preco:30,foto:"corte-maquina.jpg"},
+ {nome:"Disfarçado (somente dos lados)",desc:"Somente dos lados, degradê",preco:20,foto:"disfarce.jpg"},
+ {nome:"Barba",desc:"Alinhamento e acabamento",preco:20,foto:"barba.jpg"},
+ {nome:"Cavanhaque",desc:"Alinhamento e acabamento",preco:10,foto:"cavanhaque.jpg"},
+ {nome:"Sobrancelha",desc:"Design na navalha",preco:10,foto:"sobrancelha.jpg"}
+];
+let selecionados={},clienteAtual=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const STATUS={pending:"Pendente",confirmed:"Confirmado",cancelled:"Cancelado"};
+const din=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
+function zap(msg){window.open("https://wa.me/"+NUMERO+"?text="+encodeURIComponent(msg),"_blank")}
+function hojeStr(){const d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function br(dia){const p=dia.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function assinar(){const quem=clienteAtual&&clienteAtual.name?"Meu nome é "+clienteAtual.name+" e t":"T";zap("Olá! "+quem+"enho interesse no Plano Mensal (R$ 75,00/mês).")}
+function escolhidos(){const itens=servicos.filter((s,i)=>selecionados[i]);return{itens,nomes:itens.map(s=>s.nome),total:itens.reduce((n,s)=>n+s.preco,0)}}
+function desenhar(){
+ $("catalogo").innerHTML=servicos.map((s,i)=>`<div class="card ${selecionados[i]?"ativo":""}" onclick="alternar(${i})"><div class="foto" style="background-image:url('img/${s.foto}')"></div><div class="info"><b>${s.nome}</b><small>${s.desc}</small><span class="preco">${din(s.preco)}</span><button class="sel">${selecionados[i]?"Selecionado ✓":"Selecionar"}</button></div></div>`).join("");
+ const e=escolhidos();$("total").textContent="Total: "+din(e.total);
+ $("resumo").innerHTML=e.nomes.length?"<b>Serviços:</b> "+e.nomes.join(", ")+"<br><b>Total:</b> "+din(e.total):"Nenhum serviço selecionado. Escolha acima em Serviços.";
+}
+function alternar(i){selecionados[i]=!selecionados[i];desenhar();carregarHorarios()}
+function aviso(msg,ok=false){const a=$("aviso");a.className=ok?"ok":"erro";a.textContent=msg}
+function avisoLogin(msg,ok=false){const a=$("avisoLogin");a.className=ok?"ok":"erro";a.textContent=msg}
+
+const DDD_PADRAO="67";
+function telefoneLimpo(v) {
+  let limpo = v.replace(/\D/g, "");
+  if (limpo.length >= 12 && limpo.startsWith("55")) {
+    limpo = limpo.substring(2);
+  }
+  if (limpo.length === 8 || limpo.length === 9) {
+    limpo = DDD_PADRAO + limpo;
+  }
+  if (limpo.length === 11) {
+    limpo = limpo.slice(0,2) + limpo.slice(3);
+  }
+  return limpo;
+}
+
+function extrairPrimeiroNome(v) {
+  const primeiro = String(v || "").trim().split(/\s+/)[0] || "";
+  if (!/^[\p{L}][\p{L}'’-]{1,29}$/u.test(primeiro)) return "";
+  const soMinuscula = primeiro === primeiro.toLocaleLowerCase("pt-BR");
+  const soMaiuscula = primeiro === primeiro.toLocaleUpperCase("pt-BR");
+  if (soMinuscula || soMaiuscula) {
+    return primeiro.charAt(0).toLocaleUpperCase("pt-BR") + primeiro.slice(1).toLocaleLowerCase("pt-BR");
+  }
+  return primeiro;
+}
+
+function telefoneValido(t) {
+  return /^[1-9][1-9]\d{8}$/.test(t);
+}
+
+function entrar(event){
+ event.preventDefault();
+ const nomeDigitado=$("loginNome").value.trim();
+ const nome=extrairPrimeiroNome(nomeDigitado),telefone=telefoneLimpo($("loginTelefone").value);
+ if(!nome){avisoLogin("Informe um nome válido, só com letras. Pode digitar o nome completo: usamos só o primeiro.");return}
+ if(!telefoneValido(telefone)){avisoLogin("Informe um telefone válido com DDD, por exemplo (67) 99999-9999.");return}
+ clienteAtual={name:nome,full_name:nomeDigitado,phone:telefone};
+ localStorage.setItem("barbearia_cliente",JSON.stringify(clienteAtual));
+ if(TELEFONES_ADMIN.includes(telefone)){mostrarEscolha()}else{liberarSite()}
+}
+// Código secreto deste aparelho: só com ele dá para ver os agendamentos feitos aqui.
+function codigoAparelho(){
+ const chave="barbearia_aparelho_"+clienteAtual.phone;
+ let c=localStorage.getItem(chave);
+ if(!c){c=crypto.randomUUID();localStorage.setItem(chave,c)}
+ return c;
+}
+function liberarSite(){
+ $("telaLogin").hidden=true;$("telaEscolha").hidden=true;$("painelAdmin").hidden=true;$("telaSenhaAdmin").hidden=true;$("site").hidden=false;
+ $("clienteAtual").textContent="Agendando como: "+clienteAtual.name;
+ const primeiroNome=(clienteAtual.name||"").trim().split(/\s+/)[0];
+ $("saudacaoHero").textContent=primeiroNome?"Bem-vindo, "+primeiroNome+"!":"Bem-vindo!";
+ $("btnAdmin").hidden=!TELEFONES_ADMIN.includes(clienteAtual.phone);
+ $("dia").min=hojeStr();carregarHorarios();desenhar();
+}
+function restaurarSessao(){
+ try{
+  const salvo=JSON.parse(localStorage.getItem("barbearia_cliente")||"null");
+  if(salvo&&salvo.name&&salvo.phone){
+   clienteAtual=salvo;
+   if(TELEFONES_ADMIN.includes(clienteAtual.phone)){mostrarEscolha()}else{liberarSite()}
+  }
+ }catch(e){localStorage.removeItem("barbearia_cliente")}
+}
+
+function sair(){
+ localStorage.removeItem("barbearia_cliente");
+ clienteAtual=null;senhaAdminAtual=null;selecionados={};
+ $("site").hidden=true;$("telaEscolha").hidden=true;$("painelAdmin").hidden=true;$("telaSenhaAdmin").hidden=true;
+ $("loginNome").value="";$("loginTelefone").value="";$("senhaAdmin").value="";$("listaAdmin").innerHTML="";$("aviso").className="";$("aviso").textContent="";$("dia").value="";
+ $("telaLogin").hidden=false;
+}
+
+function mostrarEscolha(){
+ $("telaLogin").hidden=true;$("site").hidden=true;$("painelAdmin").hidden=true;$("telaSenhaAdmin").hidden=true;
+ $("telaEscolha").hidden=false;
+}
+
+function avisoAdminMsg(msg,ok=false){const a=$("avisoAdmin");a.className=ok?"ok":"erro";a.style.display="block";a.textContent=msg}
+
+function abrirAreaAdmin(){
+ $("telaEscolha").hidden=true;$("telaSenhaAdmin").hidden=false;
+ $("avisoAdmin").style.display="none";$("senhaAdmin").value="";$("senhaAdmin").focus();
+}
+
+let senhaAdminAtual=null;
+async function confirmarSenhaAdmin(){
+ const senha=$("senhaAdmin").value;
+ const {data,error}=await supabaseClient.rpc("barb_admin_agenda",{p_telefone:clienteAtual.phone,p_senha:senha});
+ if(error){avisoAdminMsg("Não foi possível entrar: "+error.message);console.error(error);return}
+ senhaAdminAtual=senha;
+ mostrarPainelAdmin(data);
+}
+
+async function mudarStatus(id,status){
+ if(status==="cancelled"&&!confirm("Cancelar este agendamento? O horário volta a ficar livre."))return;
+ const acesso={p_telefone:clienteAtual.phone,p_senha:senhaAdminAtual};
+ const {error}=await supabaseClient.rpc("barb_admin_status",{...acesso,p_id:id,p_status:status});
+ if(error){alert("Não foi possível alterar: "+error.message);return}
+ const r=await supabaseClient.rpc("barb_admin_agenda",acesso);
+ if(r.error){alert("Alterado, mas a lista não atualizou: "+r.error.message);return}
+ mostrarPainelAdmin(r.data);
+}
+
+function linkWhatsAppConfirmacao(a){
+ const primeiroNome=(a.nome_completo||"").trim().split(/\s+/)[0]||"";
+ const msg="Olá"+(primeiroNome?" "+primeiroNome:"")+"! Seu agendamento na Barbearia do João está confirmado:\n\n📅 "+br(a.data)+" às "+String(a.horario).slice(0,5)+"\n✂️ "+(a.servicos||"-")+"\n💰 "+din(a.total||0)+"\n\nQualquer imprevisto, nos avise por aqui. Te esperamos!";
+ return "https://wa.me/55"+encodeURIComponent(a.telefone)+"?text="+encodeURIComponent(msg);
+}
+
+function agruparPorData(itens,pegaData){
+ const grupos={};
+ itens.forEach(it=>{const d=pegaData(it);(grupos[d]=grupos[d]||[]).push(it)});
+ return Object.keys(grupos).sort().map(d=>({data:d,itens:grupos[d]}));
+}
+
+function mostrarPainelAdmin(dados){
+ $("telaSenhaAdmin").hidden=true;$("painelAdmin").hidden=false;
+ mostrarSecaoAdmin("agendamentos");
+ const status=$("statusAdminCarregamento"),lista=$("listaAdmin");
+ status.hidden=false;lista.hidden=true;
+ if(!dados||!dados.length){status.textContent="Nenhum agendamento registrado ainda.";return}
+ const grupos=agruparPorData(dados,a=>a.data);
+ lista.innerHTML=grupos.map(g=>{
+  const itensOrdenados=g.itens.slice().sort((x,y)=>String(x.horario).localeCompare(String(y.horario)));
+  const cards=itensOrdenados.map(a=>`<div class="ag-item-admin">
+    <div class="linha-topo">
+      <span class="hora">${String(a.horario).slice(0,5)}</span>
+      <span>${esc(a.nome_completo||"-")}</span>
+      <a href="${linkWhatsAppConfirmacao(a)}" target="_blank" rel="noopener" style="color:var(--ouro);text-decoration:underline">${esc(a.telefone||"-")}</a>
+      <span class="status-badge">${esc(STATUS[a.status]||a.status||"Não informado")}</span>
+    </div>
+    <div class="servicos">${esc(a.servicos||"Serviço não informado")}${a.total?(" — "+din(a.total)):""}</div>
+    ${a.status==="cancelled"?"":`<div style="display:flex;gap:8px;flex-wrap:wrap">${a.status==="confirmed"?"":`<button class="sel" onclick="mudarStatus('${esc(a.id)}','confirmed')">Confirmar</button>`}<button class="sel" onclick="mudarStatus('${esc(a.id)}','cancelled')">Cancelar</button></div>`}
+  </div>`).join("");
+  return `<h3 style="color:var(--ouro);margin:18px 0 10px">📅 ${br(g.data)}</h3><div style="display:grid;gap:10px">${cards}</div>`;
+ }).join("");
+ status.hidden=true;lista.hidden=false;
+}
+
+function toggleMenuAdmin(abrir){
+ $("adminNav").classList.toggle("aberto",abrir);
+}
+
+function mostrarSecaoAdmin(qual){
+ $("menuAgendamentos").classList.toggle("ativo",qual==="agendamentos");
+ $("menuHorarios").classList.toggle("ativo",qual==="horarios");
+ $("secaoAgendamentos").hidden=qual!=="agendamentos";
+ $("secaoHorarios").hidden=qual!=="horarios";
+ toggleMenuAdmin(false);
+ if(qual==="horarios") carregarSemanaHorarios();
+}
+
+let semanaOffset=0;
+const NOMES_DIAS=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function segundaDaSemana(offsetSemanas){
+ const hoje=new Date();
+ const diaSemana=hoje.getDay();
+ const diffParaSegunda=diaSemana===0?-6:1-diaSemana;
+ return new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()+diffParaSegunda+offsetSemanas*7);
+}
+function formatarDataISO(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function mudarSemana(delta){semanaOffset+=delta;carregarSemanaHorarios()}
+
+async function carregarSemanaHorarios(){
+ const segunda=segundaDaSemana(semanaOffset);
+ const diasTodos=[];for(let i=0;i<7;i++){const d=new Date(segunda);d.setDate(d.getDate()+i);diasTodos.push(d)}
+ const inicioISO=formatarDataISO(diasTodos[0]),fimISO=formatarDataISO(diasTodos[6]);
+ $("labelSemana").textContent=br(inicioISO)+" a "+br(fimISO);
+ const dias=diasTodos.filter(d=>formatarDataISO(d)>=hojeStr());
+ if(!dias.length){$("diasSemana").innerHTML='<p style="text-align:center;color:var(--suave);padding:30px">Essa semana já passou.</p>';return}
+ const {data:overrides,error}=await supabaseClient.from("horarios_funcionamento").select("data,aberto,hora_inicio,hora_fim").gte("data",inicioISO).lte("data",fimISO);
+ if(error){$("diasSemana").textContent="Erro ao carregar: "+error.message;return}
+ const porData={};(overrides||[]).forEach(o=>porData[o.data]=o);
+ $("diasSemana").innerHTML=dias.map(d=>{
+  const iso=formatarDataISO(d);
+  const nomeDia=NOMES_DIAS[d.getDay()];
+  const ov=porData[iso];
+  const modo=ov?(!ov.aberto?"fechado":(ov.hora_inicio&&ov.hora_fim?"custom":"diatodo")):(d.getDay()===0?"fechado":"diatodo");
+  const inicioAtual=ov&&ov.hora_inicio?ov.hora_inicio.slice(0,5):"08:00";
+  const fimAtual=ov&&ov.hora_fim?ov.hora_fim.slice(0,5):"18:30";
+  const pilula=(valor,rotulo)=>`<label class="opcao-pilula${modo===valor?" selecionada":""}" id="pilula-${iso}-${valor}"><input type="radio" name="modo-${iso}" value="${valor}" ${modo===valor?"checked":""} onchange="atualizarModoDia('${iso}')">${rotulo}</label>`;
+  return `<div class="semana-dia">
+    <h4>${nomeDia} — ${br(iso)}</h4>
+    <div class="opcoes-dia">
+      ${pilula("diatodo","Dia todo (08:00–18:30)")}
+      ${pilula("fechado","Fechado")}
+      ${pilula("custom","Horário personalizado")}
+    </div>
+    <div class="horario-custom-row" id="custom-${iso}" style="display:${modo==="custom"?"flex":"none"}">
+      <input type="time" id="inicio-${iso}" value="${inicioAtual}">
+      <span>até</span>
+      <input type="time" id="fim-${iso}" value="${fimAtual}">
+    </div>
+    <div>
+      <button class="botao" onclick="salvarDia('${iso}')">Salvar</button>
+      <span id="status-${iso}" style="margin-left:10px;font-size:.85rem;color:var(--suave)"></span>
+    </div>
+  </div>`;
+ }).join("");
+}
+
+function atualizarModoDia(iso){
+ const selecionado=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
+ ["diatodo","fechado","custom"].forEach(v=>{
+  document.getElementById(`pilula-${iso}-${v}`).classList.toggle("selecionada",v===selecionado);
+ });
+ $("custom-"+iso).style.display=selecionado==="custom"?"flex":"none";
+}
+
+async function salvarDia(iso){
+ const modo=document.querySelector(`input[name="modo-${iso}"]:checked`).value;
+ let aberto,inicio=null,fim=null;
+ if(modo==="fechado"){aberto=false}
+ else if(modo==="diatodo"){aberto=true}
+ else{
+  aberto=true;inicio=$("inicio-"+iso).value;fim=$("fim-"+iso).value;
+  if(!inicio||!fim){$("status-"+iso).textContent="Preencha os dois horários.";return}
+ }
+ const statusEl=$("status-"+iso);
+ statusEl.textContent="Salvando...";
+ const {error}=await supabaseClient.rpc("barb_admin_horario",{p_telefone:clienteAtual.phone,p_senha:senhaAdminAtual,p_data:iso,p_aberto:aberto,p_hora_inicio:inicio,p_hora_fim:fim});
+ statusEl.textContent=error?("Erro: "+error.message):"Salvo!";
+}
+let buscaHorarios=0;
+async function carregarHorarios(){
+ const dia=$("dia").value,s=$("hora"),nomes=escolhidos().nomes,antes=s.value,busca=++buscaHorarios;
+ const vazio=msg=>{s.innerHTML='<option value="">'+msg+'</option>'};
+ if(!nomes.length){vazio("Escolha os serviços primeiro");return}
+ if(!dia){vazio("Escolha o dia primeiro");return}
+ vazio("Carregando...");
+ const {data,error}=await supabaseClient.rpc("barb_horarios_livres",{p_dia:dia,p_servicos:nomes});
+ if(busca!==buscaHorarios)return;
+ if(error){console.error(error);vazio("Erro ao buscar horários. Tente de novo.");return}
+ if(!data){vazio("A barbearia não abre nesse dia");return}
+ if(!data.length){vazio("Sem horários livres neste dia");return}
+ s.innerHTML='<option value="">Selecione um horário</option>'+data.map(x=>`<option value="${x}">${x}</option>`).join("");
+ if(data.includes(antes))s.value=antes;
+}
+async function agendar(){
+ const dia=$("dia").value,hora=$("hora").value,e=escolhidos(),botao=$("enviar");
+ if(!clienteAtual){aviso("Entre novamente para continuar.");return}
+ if(!e.itens.length){aviso("Escolha pelo menos um serviço.");location.hash="servicos";return}
+ if(!dia||!hora){aviso("Escolha o dia e o horário.");return}
+ if(dia<hojeStr()){aviso("Escolha uma data válida.");return}
+ if(dia===hojeStr()){const p=hora.split(":");if(Number(p[0])*60+Number(p[1])<=new Date().getHours()*60+new Date().getMinutes()){aviso("Esse horário já passou. Escolha outro.");return}}
+ botao.disabled=true;botao.textContent="Salvando agendamento...";
+ try{
+  const {data:idAgendamento,error}=await supabaseClient.rpc("barb_agendar",{p_nome:clienteAtual.full_name||clienteAtual.name,p_telefone:clienteAtual.phone,p_dia:dia,p_hora:hora,p_servicos:e.nomes,p_aparelho:codigoAparelho()});
+  if(error)throw error;
+  const msg="Olá! Novo agendamento:\n\n👤 "+clienteAtual.name+" ("+clienteAtual.phone+")\n📅 "+br(dia)+" às "+hora+"\n✂️ "+e.nomes.join(", ")+"\n💰 "+din(e.total)+"\n🔖 Ref: "+idAgendamento.slice(0,8)+"\n\nConfirma?";
+  aviso("Agendamento recebido! Abra o WhatsApp para enviar os detalhes e combinar a confirmação.",true);
+  const link="https://wa.me/"+NUMERO+"?text="+encodeURIComponent(msg);const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="Enviar detalhes pelo WhatsApp";$("aviso").appendChild(document.createElement("br"));$("aviso").appendChild(a);window.open(link,"_blank");
+  selecionados={};desenhar();
+ }catch(err){console.error(err);aviso("Não foi possível concluir o agendamento: "+(err.message||"erro no banco de dados"))}
+ finally{botao.disabled=false;botao.textContent="Confirmar agendamento";carregarHorarios()}
+}
+async function abrirMeusAgendamentos(){
+ $("modalAgendamentos").hidden=false;$("listaAgendamentos").textContent="Carregando seus agendamentos...";
+ try{
+  const {data:agendamentos,error}=await supabaseClient.rpc("barb_meus_agendamentos",{p_aparelho:codigoAparelho()});
+  if(error)throw error;
+  if(!agendamentos.length){$("listaAgendamentos").textContent="Nenhum agendamento feito neste aparelho.";return}
+  const grupos=agruparPorData(agendamentos,a=>a.data);
+  $("listaAgendamentos").innerHTML=grupos.map(g=>{
+   const itensOrdenados=g.itens.slice().sort((x,y)=>String(x.horario).localeCompare(String(y.horario)));
+   const cards=itensOrdenados.map(a=>`<div class="ag-item"><strong>${String(a.horario).slice(0,5)}</strong><p>${esc(a.servicos||"Serviço não informado")}</p><small>Status: ${esc(STATUS[a.status]||a.status||"Não informado")} · Código: ${esc(a.id.slice(0,8))}</small></div>`).join("");
+   return `<h3 style="color:var(--ouro);margin:18px 0 10px">📅 ${br(g.data)}</h3><div style="display:grid;gap:10px">${cards}</div>`;
+  }).join("");
+ }catch(err){console.error(err);$("listaAgendamentos").textContent="Não foi possível consultar seus agendamentos: "+(err.message||"erro de consulta")}
+}
+function fecharMeusAgendamentos(){$("modalAgendamentos").hidden=true}
+document.addEventListener("DOMContentLoaded",()=>{
+ $("dia").addEventListener("change",carregarHorarios);
+ restaurarSessao();
+});
+</script>
+</body>
+</html>
